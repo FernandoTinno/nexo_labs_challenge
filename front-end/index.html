@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Balcão 360 - Cardápio</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<header class="bg-red-600 text-white p-4 shadow-md sticky top-0 z-50">
+        <div class="container mx-auto flex justify-between items-center">
+            <h1 id="titulo-loja" class="text-2xl font-bold">🍔 Balcão 360</h1>
+            
+            <div class="flex items-center gap-4">
+                <div id="area-auth-header" class="text-sm font-medium">
+                    <button onclick="abrirModalAuth()" class="hover:underline">Entrar / Cadastrar</button>
+                </div>
+
+                <button id="btn-carrinho" class="bg-white text-red-600 px-4 py-2 rounded-lg font-semibold shadow hover:bg-gray-100 transition">
+                    Carrinho (<span id="contador-carrinho">0</span>)
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <nav class="bg-white shadow-sm sticky top-[68px] z-40 border-b">
+        <div class="container mx-auto px-4 py-3 flex overflow-x-auto gap-4 scrollbar-hide whitespace-nowrap">
+            <a href="#sessao-alimento"
+                class="bg-gray-100 hover:bg-red-100 hover:text-red-600 px-4 py-2 rounded-full font-medium transition">🍔
+                Alimentos</a>
+            <a href="#sessao-bebida"
+                class="bg-gray-100 hover:bg-red-100 hover:text-red-600 px-4 py-2 rounded-full font-medium transition">🥤
+                Bebidas</a>
+            <a href="#sessao-acompanhamento"
+                class="bg-gray-100 hover:bg-red-100 hover:text-red-600 px-4 py-2 rounded-full font-medium transition">🍟
+                Acompanhamentos</a>
+            <a href="#sessao-adicional"
+                class="bg-gray-100 hover:bg-red-100 hover:text-red-600 px-4 py-2 rounded-full font-medium transition">🥓
+                Adicionais</a>
+        </div>
+    </nav>
+
+    <main class="container mx-auto p-4 mt-6">
+        <h2 class="text-3xl font-bold mb-6 text-center">Nosso Cardápio</h2>
+
+        <div id="container-cardapio">
+        </div>
+    </main>
+
+    <div id="modal-produto" class="fixed inset-0 bg-black bg-opacity-50 hidden flex justify-center items-center z-50 p-4">
+        <div class="bg-white rounded-lg w-full max-w-md shadow-2xl overflow-hidden flex flex-col max-h-[90vh] relative">
+            
+            <button onclick="fecharModalProduto()" class="absolute top-2 right-2 bg-white rounded-full p-1 text-gray-800 hover:bg-gray-200 shadow-md z-10 w-8 h-8 flex items-center justify-center font-bold">
+                X
+            </button>
+
+            <img id="modal-prod-img" src="" class="w-full h-48 object-cover">
+            
+            <div class="p-6 overflow-y-auto flex-1">
+                <h2 id="modal-prod-nome" class="text-2xl font-bold mb-1">Nome</h2>
+                <p id="modal-prod-desc" class="text-gray-600 text-sm mb-3">Descrição</p>
+                <p id="modal-prod-preco" class="text-xl font-extrabold text-green-600 mb-6">R$ 0,00</p>
+
+                <div id="container-adicionais-modal" class="hidden">
+                    <h3 class="font-bold text-gray-800 mb-3 border-b pb-1">Deseja Adicionais?</h3>
+                    <div id="lista-adicionais-modal" class="space-y-3 mb-6">
+                        </div>
+                </div>
+
+                <div class="flex items-center justify-between mt-4 border-t pt-4">
+                    <div class="flex items-center border rounded-lg overflow-hidden">
+                        <button onclick="alterarQtdModal(-1)" class="px-4 py-2 bg-gray-100 hover:bg-gray-200 text-lg font-bold text-red-600">-</button>
+                        <span id="modal-prod-qtd" class="px-4 font-semibold text-lg">1</span>
+                        <button onclick="alterarQtdModal(1)" class="px-4 py-2 bg-gray-100 hover:bg-gray-200 text-lg font-bold text-green-600">+</button>
+                    </div>
+                    <button onclick="adicionarItemComAdicionais()" class="bg-red-600 text-white px-6 py-3 rounded-lg font-bold hover:bg-red-700 transition shadow-md">
+                        Adicionar
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-carrinho" class="fixed inset-0 bg-black bg-opacity-50 hidden flex justify-center items-center z-50">
+        <div class="bg-white p-6 rounded-lg w-full max-w-md shadow-2xl">
+            <h2 class="text-2xl font-bold mb-4">Seu Pedido</h2>
+            <div id="itens-carrinho" class="space-y-4 max-h-64 overflow-y-auto mb-4 border-b pb-4">
+            </div>
+
+            <div class="mb-4 border-t pt-4">
+                <h3 class="block text-sm font-bold text-gray-800 mb-2">Local de Entrega</h3>
+                
+                <div id="alerta-login-carrinho" class="bg-yellow-50 text-yellow-800 text-sm p-3 rounded mb-3 border border-yellow-200">
+                    Faça <button onclick="abrirModalAuth()" class="font-bold underline">Login</button> para selecionar os seus endereços salvos!
+                </div>
+
+                <div id="area-enderecos-cliente" class="hidden mb-3">
+                    <div id="lista-enderecos" class="space-y-2 max-h-40 overflow-y-auto mb-2">
+                        </div>
+                    <button onclick="abrirModalEndereco()" id="btn-add-endereco" class="text-sm text-blue-600 font-bold hover:underline">+ Adicionar Novo Endereço</button>
+                </div>
+
+                <label class="block text-sm font-medium text-gray-700 mt-2">Observações Adicionais</label>
+                <input type="text" id="mesa-obs" placeholder="Ex: Sem cebola, ou Entregar na portaria" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2 border">
+            </div>
+
+            <div class="mb-4">
+                <label class="block text-sm font-medium text-gray-700">Forma de Pagamento</label>
+                <select id="forma-pagamento" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2 border"
+                    onchange="mostrarTroco()">
+                    <option value="Pix (Online)">Pix (Online)</option>
+                    <option value="Cartão (Na Entrega)">Cartão de Crédito/Débito (Na Entrega)</option>
+                    <option value="Dinheiro (Na Entrega)">Dinheiro (Na Entrega)</option>
+                </select>
+            </div>
+
+            <div id="div-troco" class="mb-4 hidden">
+                <label class="block text-sm font-medium text-gray-700">Troco para quanto?</label>
+                <input type="text" id="valor-troco" placeholder="Ex: 50 ou 100"
+                    class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2 border">
+            </div>
+
+            <div class="flex justify-between items-center font-bold text-xl mb-6">
+                <span>Total:</span>
+                <span id="total-carrinho">R$ 0,00</span>
+            </div>
+            <div class="flex space-x-4">
+                <button id="btn-fechar-carrinho"
+                    class="flex-1 bg-gray-300 py-2 rounded-lg hover:bg-gray-400">Voltar</button>
+                <button id="btn-finalizar-pedido"
+                    class="flex-1 bg-green-500 text-white py-2 rounded-lg hover:bg-green-600 font-bold">Pedir no
+                    WhatsApp</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-auth" class="fixed inset-0 bg-black bg-opacity-50 hidden flex justify-center items-center z-50 p-4">
+        <div class="bg-white p-6 rounded-lg w-full max-w-md shadow-2xl relative">
+            <button onclick="fecharModalAuth()" class="absolute top-2 right-2 text-gray-500 hover:bg-gray-200 rounded-full w-8 h-8 font-bold">X</button>
+            
+            <div class="flex border-b mb-4">
+                <button id="tab-login" onclick="alternarAbaAuth('login')" class="flex-1 py-2 font-bold border-b-2 border-red-600 text-red-600">Entrar</button>
+                <button id="tab-cadastro" onclick="alternarAbaAuth('cadastro')" class="flex-1 py-2 font-bold text-gray-500 border-b-2 border-transparent hover:text-red-600">Cadastrar</button>
+            </div>
+
+            <form id="form-cliente-login" class="space-y-4">
+                <input type="email" id="login-email" required placeholder="Seu E-mail" class="w-full border p-2 rounded">
+                <input type="password" id="login-senha" required placeholder="Sua Senha" class="w-full border p-2 rounded">
+                <button type="submit" class="w-full bg-red-600 text-white font-bold py-2 rounded hover:bg-red-700">Entrar</button>
+            </form>
+
+            <form id="form-cliente-cadastro" class="space-y-4 hidden">
+                <input type="text" id="cad-nome" required placeholder="Seu Nome" class="w-full border p-2 rounded">
+                <input type="text" id="cad-telefone" required placeholder="Telefone (WhatsApp)" class="w-full border p-2 rounded">
+                <input type="email" id="cad-email" required placeholder="Seu E-mail" class="w-full border p-2 rounded">
+                <input type="password" id="cad-senha" required placeholder="Crie uma Senha" class="w-full border p-2 rounded">
+                <button type="submit" class="w-full bg-red-600 text-white font-bold py-2 rounded hover:bg-red-700">Criar Conta</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="modal-endereco" class="fixed inset-0 bg-black bg-opacity-50 hidden flex justify-center items-center z-[60] p-4">
+        <div class="bg-white p-6 rounded-lg w-full max-w-md shadow-2xl relative">
+            <button onclick="fecharModalEndereco()" class="absolute top-2 right-2 text-gray-500 hover:bg-gray-200 rounded-full w-8 h-8 font-bold">X</button>
+            <h2 class="text-xl font-bold mb-4">Novo Endereço</h2>
+            <form id="form-novo-endereco" class="space-y-3">
+                <input type="text" id="end-rua" required placeholder="Rua / Avenida" class="w-full border p-2 rounded">
+                <div class="flex gap-2">
+                    <input type="text" id="end-numero" required placeholder="Número" class="w-1/3 border p-2 rounded">
+                    <input type="text" id="end-bairro" required placeholder="Bairro" class="w-2/3 border p-2 rounded">
+                </div>
+                <input type="text" id="end-complemento" placeholder="Complemento (Opcional)" class="w-full border p-2 rounded">
+                <label class="flex items-center gap-2 mt-2">
+                    <input type="checkbox" id="end-padrao" class="w-4 h-4 text-red-600">
+                    <span class="text-sm font-medium">Definir como endereço padrão</span>
+                </label>
+                <button type="submit" class="w-full bg-green-500 text-white font-bold py-2 rounded hover:bg-green-600 mt-4">Salvar Endereço</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+
+</html>

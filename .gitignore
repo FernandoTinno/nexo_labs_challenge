@@ -1,0 +1,37 @@
+# ========================
+# Ambientes Virtuais Python
+# ========================
+venv/
+env/
+.venv/
+
+# ========================
+# Variáveis de Ambiente (Segurança)
+# ========================
+.env
+
+# ========================
+# Ficheiros Compilados do Python
+# ========================
+__pycache__/
+*.py[cod]
+*$py.class
+
+# ========================
+# Bases de Dados Locais
+# ========================
+*.sqlite3
+*.db
+
+# ========================
+# Ignorar Uploads de Imagens de Teste
+# (Mantém a pasta no GitHub, mas ignora as fotos físicas)
+# ========================
+back-end/app/static/uploads/*
+!back-end/app/static/uploads/.gitkeep
+
+# ========================
+# Ficheiros de Sistema Operativo
+# ========================
+.DS_Store
+Thumbs.db
